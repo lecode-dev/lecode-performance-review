@@ -188,6 +188,7 @@ const EN: Record<string, string> = {
 
   // ---- review detail ----
   "Notas por dimensão": "Scores by dimension",
+  "Respostas por pergunta": "Answers by question",
   "Oculta até o encerramento": "Hidden until closing",
   "A auto-avaliação do contratado só fica visível após o encerramento do ciclo.": "The contractor's self-review only becomes visible after the cycle is closed.",
   "A avaliação do cliente só fica visível após o encerramento do ciclo, evitando viés na sua auto-avaliação.": "The client review only becomes visible after the cycle is closed, avoiding bias in your self-review.",
@@ -558,6 +559,7 @@ const ES: Record<string, string> = {
 
   // ---- review detail ----
   "Notas por dimensão": "Notas por dimensión",
+  "Respostas por pergunta": "Respuestas por pregunta",
   "Oculta até o encerramento": "Oculta hasta el cierre",
   "A auto-avaliação do contratado só fica visível após o encerramento do ciclo.": "La autoevaluación del contratado solo se ve tras el cierre del ciclo.",
   "A avaliação do cliente só fica visível após o encerramento do ciclo, evitando viés na sua auto-avaliação.": "La evaluación del cliente solo se ve tras el cierre del ciclo, evitando sesgos en tu autoevaluación.",

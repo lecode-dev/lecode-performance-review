@@ -5,6 +5,7 @@ import { useLang } from '@/lib/i18n'
 import { CycleBadge } from '@/components/lecode/Cycle'
 import { ReviewDetail } from '@/components/review/ReviewDetail'
 import type { Database, DimensionKey } from '@/lib/supabase/types'
+import type { QuestionAnswer } from '@/lib/domain'
 
 type Cycle = Database['public']['Tables']['cycles']['Row']
 
@@ -18,6 +19,8 @@ interface CycleReviewData {
   clientDone: boolean
   selfOpen: { strengths?: string; growth?: string; extra?: string } | null
   clientOpen: { strengths?: string; growth?: string; extra?: string } | null
+  selfAnswers: QuestionAnswer[]
+  clientAnswers: QuestionAnswer[]
 }
 
 interface ContractorHistoryViewProps {
@@ -79,6 +82,8 @@ export function ContractorHistoryView({ name, cycles, cycleData, clientName }: C
               clientDone={data.clientDone}
               selfOpen={data.selfOpen}
               clientOpen={data.clientOpen}
+              selfAnswers={data.selfAnswers}
+              clientAnswers={data.clientAnswers}
               clientName={clientName ?? undefined}
             />
           )}

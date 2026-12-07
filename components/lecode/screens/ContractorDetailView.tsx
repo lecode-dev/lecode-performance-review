@@ -12,6 +12,7 @@ import { Modal } from '@/components/lecode/Modal'
 import { ReviewDetail } from '@/components/review/ReviewDetail'
 import { updateContractor, updateAllocation } from '@/app/(app)/admin/contractors/actions'
 import type { Database, DimensionKey } from '@/lib/supabase/types'
+import type { QuestionAnswer } from '@/lib/domain'
 
 type Cycle = Database['public']['Tables']['cycles']['Row']
 
@@ -21,6 +22,8 @@ interface CycleReviewData {
   selfDone: boolean; clientDone: boolean
   selfOpen: { strengths?: string; growth?: string; extra?: string } | null
   clientOpen: { strengths?: string; growth?: string; extra?: string } | null
+  selfAnswers: QuestionAnswer[]
+  clientAnswers: QuestionAnswer[]
   clientName: string | null
 }
 
@@ -110,6 +113,8 @@ export function ContractorDetailView({
               clientDone={data.clientDone}
               selfOpen={data.selfOpen}
               clientOpen={data.clientOpen}
+              selfAnswers={data.selfAnswers}
+              clientAnswers={data.clientAnswers}
               clientName={data.clientName ?? undefined}
             />
           )}
