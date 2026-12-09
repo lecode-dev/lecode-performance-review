@@ -8,11 +8,11 @@ const REDUCED =
     : false
 
 function useCountUp(target: number | null, { duration = 750, delay = 0 }: { duration?: number; delay?: number } = {}) {
-  const [v, setV] = useState<number | null>(REDUCED ? target : 0)
+  const [v, setV] = useState(0)
 
   useEffect(() => {
-    if (target == null) { setV(null); return }
-    if (REDUCED) { setV(target); return }
+    // Nothing to animate: the value is derived during render below.
+    if (target == null || REDUCED) return
 
     let raf = 0
     let start = 0
@@ -29,6 +29,8 @@ function useCountUp(target: number | null, { duration = 750, delay = 0 }: { dura
     return () => { clearTimeout(to); clearTimeout(safety); cancelAnimationFrame(raf) }
   }, [target, duration, delay])
 
+  if (target == null) return null
+  if (REDUCED) return target
   return v
 }
 
