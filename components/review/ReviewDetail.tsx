@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useLang } from '@/lib/i18n'
 import { DIMENSIONS, OPEN_QUESTIONS, fmt, tierOf } from '@/lib/domain'
 import type { QuestionAnswer } from '@/lib/domain'
@@ -45,7 +46,7 @@ export function ReviewDetail({
 
   const bothVisible = showSelf && selfDone && showClient && clientDone
 
-  // Respostas por pergunta: seguem as mesmas regras de visibilidade (anti-viés) das notas.
+  // Notas por pergunta: seguem as mesmas regras de visibilidade (anti-viés) das notas.
   const visibleSelfAnswers = showSelf && selfDone ? (selfAnswers ?? []) : []
   const visibleClientAnswers = showClient && clientDone ? (clientAnswers ?? []) : []
   const hasAnswers = visibleSelfAnswers.length > 0 || visibleClientAnswers.length > 0
@@ -176,6 +177,8 @@ function AnswersCard({ selfAnswers, clientAnswers }: {
   selfAnswers: QuestionAnswer[]; clientAnswers: QuestionAnswer[]
 }) {
   const { t, lang } = useLang()
+  const [open, setOpen] = useState(false)
+  const total = new Set([...selfAnswers, ...clientAnswers].map((q) => `${q.dimension}-${q.order}`)).size
   const questionText = (q: QuestionAnswer) =>
     (lang === 'en' ? q.textEn : lang === 'es' ? q.textEs : null) ?? t(q.text)
 
@@ -183,20 +186,26 @@ function AnswersCard({ selfAnswers, clientAnswers }: {
     <div className="card">
       <div className="card-head">
         <Icon name="form" size={16} />
-        <h3>{t('Respostas por pergunta')}</h3>
+        <h3>{t('Notas por pergunta')}</h3>
+        <span className="muted" style={{ fontSize: 12 }}>{total} {t('perguntas')}</span>
         <div className="row" style={{ gap: 12, marginLeft: 'auto', fontSize: 12 }}>
-          {selfAnswers.length > 0 && (
+          {open && selfAnswers.length > 0 && (
             <span className="row muted" style={{ gap: 6 }}>
               <span className="lg-dot" style={{ background: 'var(--s2)', width: 7, height: 7 }} />{t('Auto-avaliação')}
             </span>
           )}
-          {clientAnswers.length > 0 && (
+          {open && clientAnswers.length > 0 && (
             <span className="row muted" style={{ gap: 6 }}>
               <span className="lg-dot" style={{ background: 'var(--accent)', width: 7, height: 7 }} />{t('Cliente')}
             </span>
           )}
+          <button className="btn btn-sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+            {open ? t('Ocultar notas') : t('Ver notas')}
+            <Icon name="chevronDown" size={15} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }} />
+          </button>
         </div>
       </div>
+      {open && (
       <div className="card-pad col" style={{ gap: 18 }}>
         {DIMENSIONS.map((d) => {
           // Auto e cliente respondem as mesmas perguntas; elas são pareadas pela ordem dentro da dimensão.
@@ -238,6 +247,7 @@ function AnswersCard({ selfAnswers, clientAnswers }: {
           )
         })}
       </div>
+      )}
     </div>
   )
 }
