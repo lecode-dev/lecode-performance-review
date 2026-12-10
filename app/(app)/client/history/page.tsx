@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
 import { ClientHistoryView } from '@/components/lecode/screens/ClientHistoryView'
-import { finalScore } from '@/lib/domain'
+import { finalScore, toQuestionAnswers } from '@/lib/domain'
+import type { QuestionAnswer } from '@/lib/domain'
 import type { DimensionKey } from '@/lib/supabase/types'
 
 export default async function ClientHistoryPage() {
@@ -48,6 +49,8 @@ export default async function ClientHistoryPage() {
     selfDone: boolean; clientDone: boolean
     selfOpen: { strengths?: string; growth?: string; extra?: string } | null
     clientOpen: { strengths?: string; growth?: string; extra?: string } | null
+    selfAnswers: QuestionAnswer[]
+    clientAnswers: QuestionAnswer[]
   }
 
   const cycleTeamData: Record<string, TeamRow[]> = {}
@@ -65,7 +68,7 @@ export default async function ClientHistoryPage() {
   const { data: allAnswers } = allReviewIds.length
     ? await supabase
         .from('review_answers')
-        .select('review_id, score, form_questions(dimension)')
+        .select('review_id, score, form_questions(dimension, text, text_en, text_es, order_index)')
         .in('review_id', allReviewIds)
     : { data: [] }
 
@@ -90,6 +93,8 @@ export default async function ClientHistoryPage() {
       let clientDims: Record<DimensionKey, number> | null = null
       let selfAvg: number | null = null
       let myAvg: number | null = null
+      let selfAnswers: QuestionAnswer[] = []
+      let clientAnswers: QuestionAnswer[] = []
 
       for (const entry of [{ review: selfReview, type: 'self' as const }, { review: clientReview, type: 'client' as const }]) {
         if (!entry.review) continue
@@ -113,8 +118,13 @@ export default async function ClientHistoryPage() {
         }
 
         const avg = totalCount > 0 ? Math.round((totalSum / totalCount) * 100) / 100 : null
-        if (entry.type === 'self') { selfDims = dims as Record<DimensionKey, number>; selfAvg = avg }
-        else { clientDims = dims as Record<DimensionKey, number>; myAvg = avg }
+        if (entry.type === 'self') {
+          selfDims = dims as Record<DimensionKey, number>; selfAvg = avg
+          selfAnswers = toQuestionAnswers(rAnswers)
+        } else {
+          clientDims = dims as Record<DimensionKey, number>; myAvg = avg
+          clientAnswers = toQuestionAnswers(rAnswers)
+        }
       }
 
       rows.push({
@@ -128,6 +138,7 @@ export default async function ClientHistoryPage() {
         clientDone: clientReview?.status === 'submitted',
         selfOpen: selfReview ? { strengths: selfReview.strengths ?? undefined, growth: selfReview.growth ?? undefined, extra: selfReview.extra ?? undefined } : null,
         clientOpen: clientReview ? { strengths: clientReview.strengths ?? undefined, growth: clientReview.growth ?? undefined, extra: clientReview.extra ?? undefined } : null,
+        selfAnswers, clientAnswers,
       })
     }
 

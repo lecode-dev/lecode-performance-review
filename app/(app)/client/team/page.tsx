@@ -70,7 +70,7 @@ export default async function ClientTeamPage() {
       .filter((r) => r.status === 'submitted')
       .map((r) => r.id)
 
-    let scoreMap: Record<string, number> = {}
+    const scoreMap: Record<string, number> = {}
     if (submittedReviewIds.length > 0) {
       const { data: answers } = await supabase
         .from('review_answers')

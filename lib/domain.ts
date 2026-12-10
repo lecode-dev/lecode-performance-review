@@ -62,6 +62,39 @@ export function finalScore(self: number | null, client: number | null): number |
   return Math.round((self * SELF_WEIGHT + client * CLIENT_WEIGHT) * 100) / 100
 }
 
+/** Uma pergunta do formulário com a nota dada nela — usada no histórico de respostas. */
+export interface QuestionAnswer {
+  dimension: DimensionKey
+  order: number
+  text: string
+  textEn: string | null
+  textEs: string | null
+  score: number
+}
+
+/**
+ * Converte linhas de `review_answers` (com o join `form_questions`) numa lista
+ * de perguntas + notas, ordenada pela ordem da pergunta no formulário.
+ */
+export function toQuestionAnswers(rows: { score: number; form_questions: unknown }[]): QuestionAnswer[] {
+  const list: QuestionAnswer[] = []
+  for (const row of rows) {
+    const q = row.form_questions as {
+      dimension: DimensionKey; text: string; text_en: string | null; text_es: string | null; order_index: number
+    } | null
+    if (!q) continue
+    list.push({
+      dimension: q.dimension,
+      order: q.order_index,
+      text: q.text,
+      textEn: q.text_en ?? null,
+      textEs: q.text_es ?? null,
+      score: row.score,
+    })
+  }
+  return list.sort((a, b) => a.order - b.order)
+}
+
 /** Média das 25 respostas (5 por dimensão). */
 export function overallFromAnswers(answers: Record<string, number>): number | null {
   const vals = Object.values(answers)

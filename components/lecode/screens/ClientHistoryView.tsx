@@ -10,6 +10,7 @@ import { ScoreChip } from '@/components/lecode/ScoreChip'
 import { CycleBadge } from '@/components/lecode/Cycle'
 import { ReviewDetail } from '@/components/review/ReviewDetail'
 import type { Database, DimensionKey } from '@/lib/supabase/types'
+import type { QuestionAnswer } from '@/lib/domain'
 
 type Cycle = Database['public']['Tables']['cycles']['Row']
 
@@ -26,6 +27,8 @@ interface TeamRow {
   clientDone: boolean
   selfOpen: { strengths?: string; growth?: string; extra?: string } | null
   clientOpen: { strengths?: string; growth?: string; extra?: string } | null
+  selfAnswers: QuestionAnswer[]
+  clientAnswers: QuestionAnswer[]
 }
 
 interface ClientHistoryViewProps {
@@ -71,6 +74,8 @@ export function ClientHistoryView({ clientName, cycles, cycleTeamData }: ClientH
           clientDone={c.clientDone}
           selfOpen={c.selfOpen}
           clientOpen={c.clientOpen}
+          selfAnswers={c.selfAnswers}
+          clientAnswers={c.clientAnswers}
           clientName={clientName}
         />
       </div>
